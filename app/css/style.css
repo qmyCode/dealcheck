@@ -91,6 +91,11 @@ p {
 
 .controls {
   padding: 24px 0 4px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
 }
 
 .search-label {
@@ -178,13 +183,18 @@ p {
 .chip:focus-visible,
 .card-link:focus-visible,
 .c-link:focus-visible,
-.empty-clear:focus-visible {
+.empty-clear:focus-visible,
+.card.is-clickable:focus-visible,
+.feature-card.is-clickable:focus-visible,
+.copy-button:focus-visible,
+.modal-close:focus-visible,
+.modal-link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .results-count {
-  margin: 20px 0 12px;
+  margin: 14px 0 10px;
   font-size: 14px;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
@@ -203,8 +213,20 @@ p {
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--line);
+  border-top: 4px solid var(--cat, var(--line));
   border-radius: var(--radius-card);
   padding: 20px;
+}
+
+.card.is-clickable,
+.feature-card.is-clickable {
+  cursor: pointer;
+}
+
+.card.is-clickable:hover,
+.feature-card.is-clickable:hover {
+  border-color: rgba(29, 26, 22, 0.32);
+  border-top-color: var(--cat, var(--line));
 }
 
 .card-top {
@@ -216,7 +238,10 @@ p {
 
 .card-icon {
   display: inline-flex;
-  color: var(--ink-3);
+  padding: 7px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--cat, #8a8478) 15%, #ffffff);
+  color: var(--cat, var(--ink-3));
 }
 
 .pill {
@@ -292,10 +317,33 @@ p {
   border-radius: 6px;
 }
 
+.chip-code {
+  align-self: flex-start;
+  margin-top: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-dark);
+  background: var(--accent-tint);
+  border: 1px dashed rgba(20, 104, 74, 0.45);
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
 .card-evidence {
   margin: 12px 0 0;
   font-size: 14px;
   color: var(--ink-2);
+}
+
+.card-context {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.context-label {
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .card-checked {
@@ -331,6 +379,164 @@ p {
 
 .card-link:hover {
   text-decoration: underline;
+}
+
+/* ---- top deals podium ---- */
+
+.podium {
+  margin-top: 28px;
+}
+
+.podium-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--cat, var(--line));
+  border-radius: var(--radius-card);
+  padding: 22px;
+}
+
+.feature-rank-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.feature-rank {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.feature-name {
+  font-size: 19px;
+}
+
+.feature-price .price-sale {
+  font-size: 32px;
+}
+
+.feature-price .price-usual {
+  font-size: 17px;
+}
+
+/* ---- deal detail modal ---- */
+
+body.modal-open {
+  overflow: hidden;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(29, 26, 22, 0.55);
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-panel {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-top: 5px solid var(--cat, var(--line));
+  border-radius: 16px;
+  padding: 24px;
+}
+
+/* Keep the verdict pill clear of the close button in the corner. */
+.modal-panel .card-top {
+  padding-right: 44px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font: inherit;
+  font-size: 24px;
+  line-height: 1;
+  padding: 6px 10px;
+  color: var(--ink-2);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.modal-name {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 12px 0 4px;
+  text-wrap: balance;
+}
+
+.modal-row {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+
+.modal-label {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.modal-code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  background: var(--accent-tint);
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.copy-button {
+  margin-left: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  color: var(--bg);
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.modal-link {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--accent);
+  padding: 10px 18px;
+  border-radius: var(--radius-control);
+  text-decoration: none;
+}
+
+.modal-link:hover {
+  background: var(--accent-dark);
 }
 
 /* ---- empty state ---- */
@@ -559,6 +765,25 @@ p {
     grid-template-columns: 1fr;
   }
 
+  .podium-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .feature-price .price-sale {
+    font-size: 28px;
+  }
+
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-panel {
+    max-height: 92vh;
+    border-radius: 16px 16px 0 0;
+    padding: 20px 18px 24px;
+  }
+
   .compare-groups {
     grid-template-columns: 1fr;
   }
@@ -611,6 +836,46 @@ body.shot-compact .stats {
 
 body.shot-compact .controls {
   padding: 10px 0 0;
+  position: static;
+  border-bottom: none;
+}
+
+body.shot-compact .podium {
+  margin-top: 8px;
+}
+
+body.shot-compact .podium h2 {
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+
+body.shot-compact .podium .section-note {
+  display: none;
+}
+
+body.shot-compact .podium-grid {
+  gap: 10px;
+}
+
+body.shot-compact .feature-card {
+  padding: 10px 12px;
+}
+
+body.shot-compact .feature-name {
+  font-size: 15px;
+  margin: 6px 0 2px;
+}
+
+body.shot-compact .feature-price .price-sale {
+  font-size: 21px;
+}
+
+body.shot-compact .feature-price .price-usual {
+  font-size: 13px;
+}
+
+body.shot-compact .feature-rank {
+  font-size: 13px;
 }
 
 body.shot-compact .search-label {
@@ -653,8 +918,27 @@ body.shot-compact .select-field select {
 }
 
 body.shot-compact .results-count {
-  margin: 8px 0 6px;
+  margin: 6px 0 4px;
   font-size: 13px;
+}
+
+body.shot-compact .card-icon {
+  padding: 4px;
+}
+
+/* Evidence clamps to two lines in capture density so complete cards fit. */
+body.shot-compact .card-evidence {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* On the podium, capture density drops the evidence paragraph (the verdict
+   pill, prices, checked line and score stay) so the podium and a full grid
+   row share the frame. */
+body.shot-compact .feature-card .card-evidence {
+  display: none;
 }
 
 body.shot-compact .grid {
@@ -663,12 +947,29 @@ body.shot-compact .grid {
 }
 
 body.shot-compact .card {
-  padding: 12px 14px;
+  padding: 8px 12px;
+}
+
+/* Names clamp to two lines in capture density (full names stay on the
+   podium cards and in every deal's detail view). */
+body.shot-compact .card-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+body.shot-compact .search {
+  margin-bottom: 6px;
+}
+
+body.shot-compact .chips {
+  margin-bottom: 6px;
 }
 
 body.shot-compact .card-name {
   font-size: 15.5px;
-  margin: 7px 0 2px;
+  margin: 5px 0 2px;
 }
 
 body.shot-compact .card-store {
@@ -676,7 +977,7 @@ body.shot-compact .card-store {
 }
 
 body.shot-compact .card-price {
-  margin-top: 7px;
+  margin-top: 5px;
 }
 
 body.shot-compact .price-sale {
@@ -684,17 +985,19 @@ body.shot-compact .price-sale {
 }
 
 body.shot-compact .card-evidence {
-  margin-top: 7px;
+  margin-top: 5px;
   font-size: 12px;
   line-height: 1.3;
 }
 
 body.shot-compact .card-checked {
-  padding-top: 7px;
-  font-size: 12px;
+  padding-top: 5px;
+  font-size: 11px;
+  line-height: 1.3;
 }
 
 body.shot-compact .card-foot {
   margin-top: 6px;
-  padding-top: 7px;
+  padding-top: 5px;
+  font-size: 13px;
 }
