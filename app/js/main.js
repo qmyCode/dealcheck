@@ -20,6 +20,10 @@ const state = defaultState();
   if (SORTS.some((s) => s.key === params.get("sort"))) state.sort = params.get("sort");
   const tier = DISCOUNT_TIERS.find((t) => t.key === params.get("tier") || t.min === Number(params.get("min")));
   if (tier) state.tier = tier.key;
+  // Capture-only density for the cover screenshot (#shot=cover): same page,
+  // same data, tighter chrome so more complete cards fit in one frame.
+  // Without the hash the site renders exactly as before.
+  if (params.get("shot") === "cover") document.body.classList.add("shot-compact");
 })();
 
 const grid = document.querySelector("#deal-grid");

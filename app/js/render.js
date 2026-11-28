@@ -23,8 +23,7 @@ const ICON_PATHS = {
     '<rect x="8" y="7.5" width="8" height="9" rx="2.5"/><path d="M10 7.5L10.5 3h3L14 7.5M10 16.5l.5 4.5h3l.5-4.5"/><path d="M12 10.5V12l1.2 1"/>',
 };
 
-export function categoryIcon(category) {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+export function categoryIcon(category) {  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("width", "22");
   svg.setAttribute("height", "22");
@@ -36,6 +35,15 @@ export function categoryIcon(category) {
   svg.setAttribute("aria-hidden", "true");
   svg.innerHTML = ICON_PATHS[category] ?? ICON_PATHS["TVs"];
   return svg;
+}
+
+// Streaming sticks and boxes sit in Smart Home (that is where the stores
+// shelve them) but they are TV devices, so they get the TV icon, not the
+// lightbulb.
+const STREAMING_NAME = /fire tv|chromecast|streaming stick|roku (?:streaming|stick)|apple tv/i;
+
+export function dealIcon(deal) {
+  return categoryIcon(STREAMING_NAME.test(deal.name) ? "TVs" : deal.category);
 }
 
 function el(tag, className, text) {
@@ -50,7 +58,7 @@ export function dealCard(deal) {
 
   const top = el("div", "card-top");
   const icon = el("span", "card-icon");
-  icon.append(categoryIcon(deal.category));
+  icon.append(dealIcon(deal));
   const pill = el("span", `pill pill-${deal.verdict}`, verdictLabel(deal));
   top.append(icon, pill);
 
