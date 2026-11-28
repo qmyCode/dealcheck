@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealCheck — Black Friday deals, checked and graded</title>
+<meta name="description" content="59 Black Friday deals checked on 28 November 2026 across 6 stores and 9 categories, each with its sale price, usual price, a computed discount, an honest verdict and the source its price was read from.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 3h8.6L21 12.4a2 2 0 0 1 0 2.8l-5.8 5.8a2 2 0 0 1-2.8 0L3 11.6V3z"/>
+        <circle cx="7.5" cy="7.5" r="1.2"/>
+        <path d="M8.5 15.8l2.2 2.2 4.3-4.8"/>
+      </svg>
+      <span class="brand-name">DealCheck</span>
+    </div>
+    <p class="tagline">Every price checked. Every deal graded.</p>
+    <p class="stats">59 deals checked · 6 stores · 9 categories · Prices checked 28 Nov 2026</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="controls" aria-label="Search and filters">
+    <label class="search-label" for="search">Search deals</label>
+    <input id="search" class="search" type="search" placeholder="Search products, stores, categories" autocomplete="off">
+    <div id="category-chips" class="chips" role="group" aria-label="Filter by category"></div>
+    <div class="select-row">
+      <label class="select-field">Store
+        <select id="store-filter"></select>
+      </label>
+      <label class="select-field">Discount
+        <select id="tier-filter"></select>
+      </label>
+      <label class="select-field">Verdict
+        <select id="verdict-filter"></select>
+      </label>
+      <label class="select-field">Sort by
+        <select id="sort"></select>
+      </label>
+    </div>
+  </section>
+
+  <p id="results-count" class="results-count" role="status"></p>
+
+  <section id="deal-grid" class="grid" aria-label="Deals"></section>
+  <div id="empty" hidden></div>
+
+  <section class="compare" aria-label="Compare the same product across stores">
+    <h2>Same product, different stores</h2>
+    <p class="section-note">Four products tracked at more than one store today, cheapest first in each group. On two of them, picking the right store saves real money.</p>
+    <div id="compare-groups" class="compare-groups"></div>
+  </section>
+
+  <section class="how" aria-label="How we check">
+    <h2>How we check</h2>
+    <div class="how-text">
+      <p>Every price on this page was read on 28 November 2026 (WIB), at the store itself or in a named deals source covering the 27–30 November sale period. Each card names its source and the time it was checked, and links to the product at that store.</p>
+      <p>The discount on a card is computed from the two prices on that card, so it always adds up. The verdict weighs that discount against the product's other recent prices, as the cited sources report them. A product that sits at its sale price all year is marked fair or inflated, however the sale badges it.</p>
+      <p>The deal score sorts the list: it starts from the true discount and weights it by the verdict, so new lows and strong deals rise above routine sales with bigger-looking percentages.</p>
+    </div>
+    <ul class="legend">
+      <li><span class="pill pill-new-low">New low</span> The lowest price a source has tracked for this product</li>
+      <li><span class="pill pill-strong">Strong deal</span> A real cut, well below what the product usually sells for</li>
+      <li><span class="pill pill-fair">Fair price</span> A genuine sale price that returns at most sale events</li>
+      <li><span class="pill pill-inflated">Inflated — skip</span> Badged as a Black Friday deal, but the cut is a few percent and the product sells near this price most of the year</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>DealCheck — Black Friday 2026. Prices checked 28 November 2026 (WIB).</p>
+    <p class="footer-note">Prices and stock move quickly during Black Friday week. The store page is the final word.</p>
+  </div>
+</footer>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
