@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DealCheck — Black Friday deals, checked and graded</title>
-<meta name="description" content="91 Black Friday deals checked on 28 November 2026 across 11 stores and 9 categories, each with its sale price, usual price, a computed discount, an honest verdict and the source its price was read from.">
+<meta name="description" content="130 Black Friday deals checked on 28 November 2026 across 13 stores and 9 categories, each with its sale price, usual price, a computed discount, an honest verdict and the source its price was read from.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -20,11 +20,17 @@
       <span class="brand-name">DealCheck</span>
     </div>
     <p class="tagline">Every price checked. Every deal graded.</p>
-    <p class="stats">91 deals checked · 11 stores · 9 categories · Prices checked 28 Nov 2026</p>
+    <p class="stats">130 deals checked · 13 stores · 9 categories · Prices checked 28 Nov 2026</p>
   </div>
 </header>
 
 <main class="wrap">
+
+  <section class="podium" aria-label="Top deals today">
+    <h2>Top deals today</h2>
+    <p class="section-note">The three highest deal scores in the catalogue right now — the deepest true cuts, not just the biggest percentages. Click any deal for its full detail.</p>
+    <div id="podium-grid" class="podium-grid"></div>
+  </section>
 
   <section class="controls" aria-label="Search and filters">
     <label class="search-label" for="search">Search deals</label>
@@ -44,9 +50,8 @@
         <select id="sort"></select>
       </label>
     </div>
+    <p id="results-count" class="results-count" role="status"></p>
   </section>
-
-  <p id="results-count" class="results-count" role="status"></p>
 
   <section id="deal-grid" class="grid" aria-label="Deals"></section>
   <div id="empty" hidden></div>
@@ -63,6 +68,7 @@
       <p>Every price on this page was read on 28 November 2026 (WIB), at the store itself or in a named deals source covering the 27–30 November sale period. Each card names its source and the time it was checked, and links to the product at that store.</p>
       <p>The discount on a card is computed from the two prices on that card, so it always adds up. The verdict weighs that discount against the product's other recent prices, as the cited sources report them. A product that sits at its sale price all year is marked fair or inflated, however the sale badges it.</p>
       <p>The deal score sorts the list: it starts from the true discount and weights it by the verdict, so new lows and strong deals rise above routine sales with bigger-looking percentages.</p>
+      <p>Where a source states a promo code, a condition (a membership, a card, a limited-time window) or the product's recent price history, the deal shows that too — on its card and in its detail view, which opens when you click the deal.</p>
     </div>
     <ul class="legend">
       <li><span class="pill pill-new-low">New low</span> The lowest price a source has tracked for this product</li>
