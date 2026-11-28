@@ -572,3 +572,129 @@ p {
     gap: 6px;
   }
 }
+
+/* ---- cover capture density (#shot=cover) ----
+   Same page and data with tighter chrome, so a 1280×720 frame shows the
+   header, stats, search and filters plus two full rows of deal cards.
+   Only applies when the URL hash asks for it; normal visits never see it. */
+
+body.shot-compact .site-header {
+  padding: 10px 0 8px;
+}
+
+body.shot-compact .site-header .wrap {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+body.shot-compact .brand-mark {
+  width: 24px;
+  height: 24px;
+  align-self: center;
+}
+
+body.shot-compact .brand-name {
+  font-size: 22px;
+}
+
+body.shot-compact .tagline {
+  margin-top: 3px;
+  font-size: 14px;
+}
+
+body.shot-compact .stats {
+  margin-top: 2px;
+  font-size: 12.5px;
+}
+
+body.shot-compact .controls {
+  padding: 10px 0 0;
+}
+
+body.shot-compact .search-label {
+  display: none;
+}
+
+body.shot-compact .search {
+  height: 34px;
+  font-size: 15px;
+}
+
+body.shot-compact .chips {
+  flex-wrap: nowrap;
+  margin-top: 7px;
+  gap: 5px;
+}
+
+body.shot-compact .chip {
+  font-size: 12px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+body.shot-compact .select-row {
+  margin-top: 7px;
+  gap: 10px;
+}
+
+body.shot-compact .select-field {
+  flex-direction: row;
+  align-items: center;
+  font-size: 12px;
+  gap: 6px;
+}
+
+body.shot-compact .select-field select {
+  flex: 1;
+  height: 30px;
+  font-size: 13.5px;
+}
+
+body.shot-compact .results-count {
+  margin: 8px 0 6px;
+  font-size: 13px;
+}
+
+body.shot-compact .grid {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+body.shot-compact .card {
+  padding: 12px 14px;
+}
+
+body.shot-compact .card-name {
+  font-size: 15.5px;
+  margin: 7px 0 2px;
+}
+
+body.shot-compact .card-store {
+  font-size: 13px;
+}
+
+body.shot-compact .card-price {
+  margin-top: 7px;
+}
+
+body.shot-compact .price-sale {
+  font-size: 20px;
+}
+
+body.shot-compact .card-evidence {
+  margin-top: 7px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+body.shot-compact .card-checked {
+  padding-top: 7px;
+  font-size: 12px;
+}
+
+body.shot-compact .card-foot {
+  margin-top: 6px;
+  padding-top: 7px;
+}
