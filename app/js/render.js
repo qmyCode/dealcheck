@@ -37,6 +37,25 @@ export function categoryIcon(category) {  const svg = document.createElementNS("
   return svg;
 }
 
+// One muted colour per category: a slim band on the card and a tint behind
+// its icon tile. Quiet, paper-friendly tones — colour identifies the
+// category, nothing more.
+export const CATEGORY_COLORS = {
+  TVs: "#97765a",
+  "Laptops & Computers": "#5f7186",
+  "Headphones & Audio": "#86647a",
+  Phones: "#4e7a6a",
+  Tablets: "#77688a",
+  Gaming: "#a05244",
+  "Smart Home": "#b07d3c",
+  "Kitchen & Home": "#7c8450",
+  Wearables: "#45707e",
+};
+
+export function categoryColor(category) {
+  return CATEGORY_COLORS[category] ?? "#8a8478";
+}
+
 // Streaming sticks and boxes sit in Smart Home (that is where the stores
 // shelve them) but they are TV devices, so they get the TV icon, not the
 // lightbulb.
@@ -53,8 +72,24 @@ function el(tag, className, text) {
   return node;
 }
 
-export function dealCard(deal) {
+// A promo chip: the code itself when a source states one, otherwise the
+// short condition ("Limited-time deal", "10% back with…").
+export function dealChip(deal) {
+  if (deal.code) return el("span", "chip-code", `Code: ${deal.code}`);
+  if (deal.condition) return el("span", "chip-code", deal.condition);
+  return null;
+}
+
+export function contextLine(deal) {
+  if (!deal.context) return null;
+  const line = el("p", "card-context");
+  line.append(el("span", "context-label", "Price context: "), document.createTextNode(deal.context));
+  return line;
+}
+
+export function dealCard(deal, onOpen) {
   const card = el("article", "card");
+  card.style.setProperty("--cat", categoryColor(deal.category));
 
   const top = el("div", "card-top");
   const icon = el("span", "card-icon");
@@ -77,20 +112,208 @@ export function dealCard(deal) {
   link.rel = "noopener";
   foot.append(link);
 
-  card.append(
-    top,
-    el("h3", "card-name", deal.name),
-    el("p", "card-store", `${deal.store} · ${deal.category}`),
-    priceRow,
-    el("p", "card-evidence", deal.evidence),
-    el("p", "card-checked", `Checked ${deal.checkedAt} · Source: ${deal.source}`),
-    foot,
-  );
+  card.append(top, el("h3", "card-name", deal.name), el("p", "card-store", `${deal.store} · ${deal.category}`), priceRow);
+  const chip = dealChip(deal);
+  if (chip) card.append(chip);
+  card.append(el("p", "card-evidence", deal.evidence));
+  const context = contextLine(deal);
+  if (context) card.append(context);
+  card.append(el("p", "card-checked", `Checked ${deal.checkedAt} · Source: ${deal.source}`), foot);
+
+  if (onOpen) {
+    card.classList.add("is-clickable");
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", `Details for ${deal.name}`);
+    card.addEventListener("click", (event) => {
+      if (event.target.closest("a")) return;
+      onOpen(deal);
+    });
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        onOpen(deal);
+      }
+    });
+  }
   return card;
 }
 
-export function renderDeals(container, deals) {
-  container.replaceChildren(...deals.map(dealCard));
+export function renderDeals(container, deals, onOpen) {
+  container.replaceChildren(...deals.map((deal) => dealCard(deal, onOpen)));
+}
+
+// The podium: the three best deals by deal score, as large feature cards.
+export function renderPodium(container, deals, onOpen) {
+  const cards = deals.map((deal, index) => {
+    const card = el("article", "feature-card");
+    card.style.setProperty("--cat", categoryColor(deal.category));
+
+    const top = el("div", "card-top");
+    const left = el("span", "feature-rank-wrap");
+    const icon = el("span", "card-icon");
+    icon.append(dealIcon(deal));
+    left.append(el("span", "feature-rank", `#${index + 1}`), icon);
+    top.append(left, el("span", `pill pill-${deal.verdict}`, verdictLabel(deal)));
+
+    const priceRow = el("div", "card-price feature-price");
+    priceRow.append(
+      el("span", "price-sale", formatPrice(deal.salePrice)),
+      el("span", "price-usual", formatPrice(deal.usualPrice)),
+      el("span", "price-off", `−${discountPct(deal)}%`),
+    );
+
+    const foot = el("div", "card-foot");
+    foot.append(el("span", "card-score", `Deal score ${dealScore(deal)}`));
+    const link = el("a", "card-link", `View deal at ${deal.store}`);
+    link.href = deal.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    foot.append(link);
+
+    card.append(top, el("h3", "card-name feature-name", deal.name), el("p", "card-store", `${deal.store} · ${deal.category}`), priceRow);
+    const chip = dealChip(deal);
+    if (chip) card.append(chip);
+    card.append(el("p", "card-evidence", deal.evidence));
+    const context = contextLine(deal);
+    if (context) card.append(context);
+    card.append(el("p", "card-checked", `Checked ${deal.checkedAt} · Source: ${deal.source}`), foot);
+
+    if (onOpen) {
+      card.classList.add("is-clickable");
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", `Details for ${deal.name}`);
+      card.addEventListener("click", (event) => {
+        if (event.target.closest("a")) return;
+        onOpen(deal);
+      });
+      card.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpen(deal);
+        }
+      });
+    }
+    return card;
+  });
+  container.replaceChildren(...cards);
+}
+
+// ---- deal detail modal ----
+// Built once, filled per deal. Shows the full picture behind a card: both
+// prices, the computed discount, verdict and evidence, price context, any
+// code or condition (with a copy button for codes), check time, source and
+// the store link.
+export function createDealModal() {
+  const backdrop = el("div", "modal-backdrop");
+  backdrop.hidden = true;
+  const panel = el("div", "modal-panel");
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  const closeButton = el("button", "modal-close", "×");
+  closeButton.type = "button";
+  closeButton.setAttribute("aria-label", "Close details");
+  const body = el("div", "modal-body");
+  panel.append(closeButton, body);
+  backdrop.append(panel);
+  document.body.append(backdrop);
+
+  let lastFocus = null;
+
+  function close() {
+    backdrop.hidden = true;
+    document.body.classList.remove("modal-open");
+    document.removeEventListener("keydown", onKey);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  function onKey(event) {
+    if (event.key === "Escape") close();
+  }
+
+  closeButton.addEventListener("click", close);
+  backdrop.addEventListener("click", (event) => {
+    if (event.target === backdrop) close();
+  });
+
+  function row(label, value) {
+    const line = el("p", "modal-row");
+    line.append(el("span", "modal-label", label), document.createTextNode(value));
+    return line;
+  }
+
+  function open(deal) {
+    lastFocus = document.activeElement;
+    body.replaceChildren();
+
+    const top = el("div", "card-top");
+    const icon = el("span", "card-icon");
+    icon.append(dealIcon(deal));
+    top.append(icon, el("span", `pill pill-${deal.verdict}`, verdictLabel(deal)));
+    body.append(top);
+    body.firstChild.style.setProperty("--cat", categoryColor(deal.category));
+    panel.style.setProperty("--cat", categoryColor(deal.category));
+
+    body.append(el("h3", "modal-name", deal.name));
+    body.append(el("p", "card-store", `${deal.store} · ${deal.category}`));
+
+    const priceRow = el("div", "card-price feature-price");
+    priceRow.append(
+      el("span", "price-sale", formatPrice(deal.salePrice)),
+      el("span", "price-usual", formatPrice(deal.usualPrice)),
+      el("span", "price-off", `−${discountPct(deal)}%`),
+    );
+    body.append(priceRow);
+    body.append(row("You save: ", `${formatPrice(deal.usualPrice - deal.salePrice)} · Deal score ${dealScore(deal)}`));
+    body.append(row("Verdict: ", verdictLabel(deal)));
+    body.append(row("Why: ", deal.evidence));
+    if (deal.context) body.append(row("Price context: ", deal.context));
+
+    if (deal.code) {
+      const codeRow = el("p", "modal-row modal-code-row");
+      codeRow.append(el("span", "modal-label", "Promo code: "));
+      codeRow.append(el("code", "modal-code", deal.code));
+      const copy = el("button", "copy-button", "Copy code");
+      copy.type = "button";
+      copy.addEventListener("click", async () => {
+        let done = false;
+        try {
+          await navigator.clipboard.writeText(deal.code);
+          done = true;
+        } catch {
+          const area = document.createElement("textarea");
+          area.value = deal.code;
+          document.body.append(area);
+          area.select();
+          try {
+            done = document.execCommand("copy");
+          } catch {
+            done = false;
+          }
+          area.remove();
+        }
+        copy.textContent = done ? "Copied" : "Copy failed — note it down";
+      });
+      codeRow.append(copy);
+      body.append(codeRow);
+    }
+    if (deal.condition) body.append(row("Condition: ", deal.condition));
+    body.append(row("Checked: ", `${deal.checkedAt} · Source: ${deal.source}`));
+
+    const link = el("a", "modal-link", `View deal at ${deal.store}`);
+    link.href = deal.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    body.append(link);
+
+    backdrop.hidden = false;
+    document.body.classList.add("modal-open");
+    document.addEventListener("keydown", onKey);
+    closeButton.focus();
+  }
+
+  return { open, close };
 }
 
 export function renderCompare(container, groups) {
