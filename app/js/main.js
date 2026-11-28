@@ -6,9 +6,11 @@
 import { DEALS, CATEGORIES, STORES } from "./deals-data.js";
 import { VERDICTS } from "./deal-score.js";
 import { DISCOUNT_TIERS, SORTS, defaultState, applyFilters, compareGroups } from "./filters.js";
-import { renderDeals, renderCompare, renderEmpty } from "./render.js";
+import { renderDeals, renderCompare, renderEmpty, renderPodium, createDealModal } from "./render.js";
 
 const state = defaultState();
+const modal = createDealModal();
+let modalDealFromHash = null;
 
 // Optional starting view from the hash: #q=…&cat=…&store=…&min=50&verdict=…&sort=…
 (function stateFromHash() {
@@ -24,6 +26,11 @@ const state = defaultState();
   // same data, tighter chrome so more complete cards fit in one frame.
   // Without the hash the site renders exactly as before.
   if (params.get("shot") === "cover") document.body.classList.add("shot-compact");
+  // #deal=<exact product name> opens that deal's detail modal on load —
+  // used for the phone screenshot; harmless for any visitor who has it.
+  if (params.get("deal")) {
+    modalDealFromHash = DEALS.find((d) => d.name === params.get("deal")) ?? null;
+  }
 })();
 
 const grid = document.querySelector("#deal-grid");
@@ -82,7 +89,7 @@ function render() {
   } else {
     emptyBox.hidden = true;
     emptyBox.replaceChildren();
-    renderDeals(grid, deals);
+    renderDeals(grid, deals, (deal) => modal.open(deal));
   }
 }
 
@@ -135,5 +142,13 @@ sortSelect.addEventListener("change", () => {
 });
 
 buildChips();
+// The podium is the catalogue sorted by deal score, top three — the same
+// ordering the grid uses by default, so the two never disagree.
+renderPodium(
+  document.querySelector("#podium-grid"),
+  applyFilters(DEALS, defaultState()).slice(0, 3),
+  (deal) => modal.open(deal),
+);
 renderCompare(document.querySelector("#compare-groups"), compareGroups(DEALS));
 render();
+if (modalDealFromHash) modal.open(modalDealFromHash);
